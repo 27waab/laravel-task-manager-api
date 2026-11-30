@@ -1,58 +1,432 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Task Manager API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-user Task Manager REST API built with Laravel 13 and Laravel Sanctum. This project allows users to register, authenticate, and manage their personal tasks through a secure RESTful API.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- User registration and authentication.
+- Token-based authentication using Laravel Sanctum.
+- Multi-user task management.
+- Create, read, update, and delete tasks (CRUD).
+- Task ownership and access control.
+- Request validation.
+- Task status management.
+- Optional task descriptions and due dates.
+- PostgreSQL database support.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP:** 8.3+
+- **Laravel:** 13
+- **Laravel Sanctum:** 4
+- **Database:** PostgreSQL
+- **Authentication:** Bearer Token
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Make sure you have the following installed:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 or higher.
+- Composer.
+- PostgreSQL.
+- PHP PostgreSQL extensions (`pdo_pgsql`).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Installation & Setup
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/27waab/laravel-task-manager-api.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Navigate to the project directory
 
-## Contributing
+```bash
+cd laravel-task-manager-api
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Install dependencies
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. Configure environment variables
 
-## Security Vulnerabilities
+Create your local environment file:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+```
 
-## License
+Generate the application key:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan key:generate
+```
+
+### 5. Configure the database
+
+Open the `.env` file and configure your PostgreSQL database connection:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=your_database_name
+DB_USERNAME=your_database_username
+DB_PASSWORD=your_database_password
+```
+
+Make sure the PostgreSQL database exists before running migrations.
+
+### 6. Run database migrations
+
+```bash
+php artisan migrate
+```
+
+### 7. Start the development server
+
+```bash
+php artisan serve
+```
+
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## Authentication
+
+This API uses Laravel Sanctum for token-based authentication.
+
+Users must register or log in to receive an access token.
+
+The token must be included in the Authorization header when accessing protected endpoints.
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+## API Endpoints
+
+Base URL:
+
+```text
+http://127.0.0.1:8000/api
+```
+
+### Authentication Endpoints
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/register` | Register a new user | Not required |
+| POST | `/login` | Log in an existing user | Not required |
+
+### Register
+
+**POST** `/api/register`
+
+Request Body:
+
+```json
+{
+    "name": "Omar",
+    "email": "omar@example.com",
+    "password": "password123"
+}
+```
+
+Validation:
+
+- `name`: Required string.
+- `email`: Required valid email and must be unique.
+- `password`: Required string, minimum 6 characters.
+
+Successful Response: `201 Created`
+
+```json
+{
+    "user": {
+        "id": 1,
+        "name": "Omar",
+        "email": "omar@example.com"
+    },
+    "token": "YOUR_ACCESS_TOKEN"
+}
+```
+
+### Login
+
+**POST** `/api/login`
+
+Request Body:
+
+```json
+{
+    "email": "omar@example.com",
+    "password": "password123"
+}
+```
+
+Successful Response: `201 Created`
+
+```json
+{
+    "user": {
+        "id": 1,
+        "name": "Omar",
+        "email": "omar@example.com"
+    },
+    "token": "YOUR_ACCESS_TOKEN"
+}
+```
+
+Invalid Credentials Response: `401 Unauthorized`
+
+```json
+{
+    "message": "Invalid credentials"
+}
+```
+
+---
+
+## Task Endpoints
+
+All task endpoints require authentication using a valid Sanctum Bearer Token.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/tasks` | Get all authenticated user's tasks |
+| POST | `/tasks` | Create a new task |
+| GET | `/task/{id}` | Get a specific task |
+| PUT | `/task/{id}` | Update a task |
+| DELETE | `/task/{id}` | Delete a task |
+
+### 1. Get All Tasks
+
+**GET** `/api/tasks`
+
+Returns all tasks belonging to the authenticated user.
+
+Successful Response: `200 OK`
+
+```json
+{
+    "tasks": [
+        {
+            "id": 1,
+            "title": "Learn Laravel",
+            "description": "Practice building APIs",
+            "status": "in_progress",
+            "due_date": "2026-12-15",
+            "user_id": 1
+        }
+    ]
+}
+```
+
+### 2. Create a Task
+
+**POST** `/api/tasks`
+
+Request Body:
+
+```json
+{
+    "title": "Learn Laravel",
+    "description": "Build a Task Manager API",
+    "status": "pending",
+    "due_date": "2026-12-15"
+}
+```
+
+Validation:
+
+| Field | Rules |
+|---|---|
+| `title` | Required string |
+| `description` | Nullable string |
+| `status` | Required: `pending`, `in_progress`, or `completed` |
+| `due_date` | Nullable valid date |
+
+Successful Response: `201 Created`
+
+```json
+{
+    "task": {
+        "id": 1,
+        "title": "Learn Laravel",
+        "description": "Build a Task Manager API",
+        "status": "pending",
+        "due_date": "2026-12-15",
+        "user_id": 1
+    }
+}
+```
+
+### 3. Get a Specific Task
+
+**GET** `/api/task/{id}`
+
+Example:
+
+```text
+GET /api/task/1
+```
+
+Successful Response: `200 OK`
+
+```json
+{
+    "data": {
+        "id": 1,
+        "title": "Learn Laravel",
+        "description": "Build a Task Manager API",
+        "status": "pending",
+        "due_date": "2026-12-15",
+        "user_id": 1
+    }
+}
+```
+
+### 4. Update a Task
+
+**PUT** `/api/task/{id}`
+
+Example:
+
+```text
+PUT /api/task/1
+```
+
+Request Body:
+
+```json
+{
+    "title": "Complete Laravel Project",
+    "status": "completed"
+}
+```
+
+You can update one or more fields. All fields are optional when updating, but provided values must satisfy their validation rules.
+
+Successful Response: `200 OK`
+
+```json
+{
+    "data": {
+        "id": 1,
+        "title": "Complete Laravel Project",
+        "description": "Build a Task Manager API",
+        "status": "completed",
+        "due_date": "2026-12-15",
+        "user_id": 1
+    }
+}
+```
+
+### 5. Delete a Task
+
+**DELETE** `/api/task/{id}`
+
+Example:
+
+```text
+DELETE /api/task/1
+```
+
+Successful Response: `200 OK`
+
+```json
+{
+    "message": "task delete"
+}
+```
+
+---
+
+## HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| `200` | Request successful |
+| `201` | Resource created or registration/login successful |
+| `401` | Unauthorized or invalid credentials |
+| `404` | Resource not found |
+| `422` | Validation error |
+
+## Task Status Values
+
+Tasks support three status values:
+
+- `pending`
+- `in_progress`
+- `completed`
+
+## Database Structure
+
+### Users Table
+
+Stores user account information, including:
+
+- `id`
+- `name`
+- `email`
+- `password`
+- `email_verified_at`
+- `remember_token`
+- `timestamps`
+
+### Tasks Table
+
+Stores tasks associated with users:
+
+- `id`
+- `user_id`
+- `title`
+- `description`
+- `status`
+- `due_date`
+- `timestamps`
+
+Each task belongs to one user through a foreign key relationship.
+
+Deleting a user automatically deletes their associated tasks through cascade delete.
+
+## Security
+
+- Protected endpoints require Sanctum authentication.
+- Each user can only access their own tasks.
+- Passwords are securely hashed.
+- Request data is validated before database operations.
+- Environment credentials are stored locally and should never be committed to the repository.
+
+## Testing
+
+You can test the API using tools such as:
+
+- [Bruno](https://www.usebruno.com/)
+- [Postman](https://www.postman.com/)
+
+Make sure to include the Bearer Token when testing protected endpoints.
+
+## Project Status
+
+The backend REST API is implemented with authentication and task CRUD functionality.
+
+## Author
+
+**Awab Abdelbagi**
+
+GitHub: [@27waab](https://github.com/27waab)
+
+---
+
+If you find this project useful, feel free to explore the repository and share your feedback.
